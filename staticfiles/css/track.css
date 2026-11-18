@@ -2,6 +2,10 @@
     width: 100%;
 }
 
+#track-dashboard {
+    margin-left: inherit;
+}
+
 #title {
     margin-left: 17px;
 }

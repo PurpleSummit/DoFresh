@@ -823,8 +823,8 @@ async function addHTMLTodoBox(listId) {
         <h2 class='todo-title'>${boxTitle}</h2>
         <div class="btn-group">
             <span class="badge text-bg-primary refreshing-tag">${refreshingTag}</span>
-            <button class='add-task-btn'>+</button>
-            <button type="button" class="edit-todo-box-btn" data-bs-toggle="dropdown" aria-expanded="false" data-toggle="dropdown">
+            <button class='add-task-btn list-menu-btn'>+</button>
+            <button type="button" class="edit-todo-box-btn list-menu-btn" data-bs-toggle="dropdown" aria-expanded="false" data-toggle="dropdown">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-three-dots-vertical" viewBox="0 0 16 16">
                     <path d="M9.5 13a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0"/>
                 </svg>
@@ -935,7 +935,7 @@ async function addHTMLTask(listId, taskId) {
                 <input type='radio' ${completed ? 'checked' : ''}>
                 <textarea name='task-textarea' class='todo-task-text ${completed ? 'todo-completed-task-text' : ''}' ${completed ? 'disabled' : ''}>${taskText}</textarea>
             </div>
-            <button type="button" class="btn edit-todo-task-btn" data-bs-toggle="dropdown" aria-expanded="false" data-toggle="dropdown">
+            <button type="button" class="btn edit-todo-task-btn list-menu-btn" data-bs-toggle="dropdown" aria-expanded="false" data-toggle="dropdown">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-three-dots-vertical" viewBox="0 0 16 16">
                     <path d="M9.5 13a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0"/>
                 </svg>
@@ -957,8 +957,8 @@ async function addHTMLTask(listId, taskId) {
             </div>
     </div>`;
     taskElement.animate([
-        { opacity: 0, height: '0px' },
-        { opacity: 1, height: '79.5px' }
+        { opacity: 0 },
+        { opacity: 1 }
     ], {
         duration: 200,
         easing: 'ease-in'
@@ -1002,7 +1002,7 @@ async function addHTMLCompletedRefreshingTask(listId, taskId) {
                 <input type='radio' checked disabled>
                 <textarea name='task-textarea' class='todo-completed-task-text' disabled>${taskText}</textarea>
             </div>
-            <button type="button" class="btn edit-todo-task-btn" data-bs-toggle="dropdown" aria-expanded="false" data-toggle="dropdown">
+            <button type="button" class="btn edit-todo-task-btn list-menu-btn" data-bs-toggle="dropdown" aria-expanded="false" data-toggle="dropdown">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-three-dots-vertical" viewBox="0 0 16 16">
                     <path d="M9.5 13a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0"/>
                 </svg>

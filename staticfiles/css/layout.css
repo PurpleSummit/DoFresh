@@ -1,5 +1,5 @@
 body {
-    padding-left: 93px;
+    padding-left: 277px;
     padding-top: 30px;
     padding-right: 17px;
     transition: all .25s ease-in-out;
@@ -22,6 +22,15 @@ a {
 
 li {
     list-style: none;
+}
+
+button {
+    transition: transform 0.1s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+}
+
+button:active {
+    transform: scale(0.88);
 }
 
 button:not(.dropdown-toggle) {

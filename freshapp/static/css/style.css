@@ -63,8 +63,8 @@ button {
     border-color: #f8f9fa;
     border-width: 1px;
     border-radius: 17px;
-    width: 515px;
-    min-height: 300px;
+    width: 448px;
+    min-height: 494px;
     margin: 17px;
     padding-bottom: 23px;
 
@@ -85,12 +85,31 @@ button {
     margin-top: 10px;
 }
 
-.add-task-btn,
-.edit-todo-box-btn {
+.list-menu-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     margin-left: 10px !important;
     width: 41.8px;
     height: 39.9833px;
     border-radius: 100% !important;
+    background-color: rgba(0, 0, 0, 0.05);
+    transition: background-color 150ms ease, color 150ms ease, transform 100ms ease;
+}
+
+.list-menu-btn:active {
+    transform: scale(0.88);
+    background: rgba(125, 75, 235, 0.2);
+}
+
+.add-task-btn {
+    padding-bottom: 7px;
+}
+
+.add-task-btn:hover,
+.edit-todo-box-btn:hover {
+    background-color: rgba(15. 23. 42. 0.06);
+    color: #0f172a;
 }
 
 .todo-task {
@@ -100,26 +119,50 @@ button {
     background-color: transparent;
     border-radius: 13px !important;
     border: none;
-    transition: all 0.25s ease-in-out;
+    transition: all 0.2s ease-out;
 }
 
 .todo-task:hover {
     background-color: rgba(252, 252, 252, 0.52);
 }
 
-.task-edit-dropdown {
-    opacity: 1;
-    overflow: hidden;
-    transition: max-height 0.3s ease, opacity 0.3s ease;
+.dropdown-menu {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+
+    transform: translateY(-7px) scale(0.95);
+    transform-origin: top right;
+
+    transition: 
+        opacity 180ms ease,
+        
+        visibility 180ms;
+
+    box-shadow: 
+    0 10px 25px -5px rgba(15, 23, 42, 0.1),
+    0 4px 10px -2px rgba(15, 23, 42, 0.04);    
 }
 
-.task-edit-dropdown.collapsed:not(.show) {
-    opacity: 0;
+.dropdown-menu.show {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+
+    overflow: hidden;
+    transform: translateY(0) scale(1);
+
+    transition:
+        opacity 180ms ease,
+        visibility 0ms;
+}
+
+.dropdown-menu.show {
+    scale: 1;
 }
 
 .edit-todo-task-btn {
     margin-right: 8px;
-    background-color: transparent;
     opacity: 0;
     border-color: transparent !important;
     box-shadow: none !important;
@@ -128,24 +171,12 @@ button {
     border-radius: 33px !important;
     width: 39px;
     height: 33px;
-    padding-bottom: 32px;
 }
 
 .edit-todo-task-btn:focus,
 .todo-task:hover .edit-todo-task-btn,
 .edit-todo-task-btn:hover {
     opacity: 1 !important;
-}
-
-.todo-task:hover .edit-todo-task-btn,
-.edit-todo-task-btn:focus,
-.edit-todo-task-btn:hover {
-    transition: 0.3s;
-}
-
-.edit-todo-task-btn:focus,
-.edit-todo-task-btn:hover {
-    background-color: rgba(252, 252, 252, 0.52);
 }
 
 .remove-task-btn {
@@ -246,7 +277,7 @@ input[type='radio'] {
 }
 
 .todo-box-completed-tasks {
-    transition: 0.4s ease-in;
+    transition: 0.16s ease-out;
 }
 
 .todo-task:not(.i-did-todo-task) .todo-completed-task-text {
@@ -293,7 +324,7 @@ input[type='text'] {
 #lumi.lumi-swapping {
     opacity: 0;
     transform: scale(0.85);
-    transition: opacity 0.15s ease-in-out, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transition: opacity 0.16s ease-out, transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 #i-did-list {
@@ -310,7 +341,7 @@ input[type='text'] {
     max-width: 390px;
     overflow-x: hidden;
     overflow-y: auto;
-    transition: max-width 0.25s ease-in-out;
+    transition: max-width 0.16s ease-out;
 
     background: rgba(255, 255, 255, 0.20);
     backdrop-filter: blur(24px) saturate(180%);
@@ -338,7 +369,7 @@ input[type='text'] {
     max-width: 0px;
     opacity: 0;
     visibility: hidden;
-    transition: opacity 0.1s ease, max-width 0.25s ease-in-out, visibility 0.25s;
+    transition: opacity 0.16s ease-out, max-width 0.16s ease-out, visibility 0.16s;
     display: inline-block;
     vertical-align: middle;
     overflow: hidden;
@@ -350,7 +381,7 @@ input[type='text'] {
     max-width: 0px;
     opacity: 0;
     visibility: hidden;
-    transition: opacity 0.1s ease, max-width 0.25s ease-in-out, visibility 0.25s;
+    transition: opacity 0.16s ease-out, max-width 0.16s ease-out, visibility 0.16s;
     display: inline-block;
     vertical-align: middle;
     overflow: hidden;
@@ -363,7 +394,7 @@ input[type='text'] {
     width: 100%;
     opacity: 1;
     visibility: visible;
-    transition: opacity 0.1s ease, max-width 0.25s ease-in-out;
+    transition: opacity 0.16s ease-out, max-width 0.16s ease-out;
     display: inline-block;
     vertical-align: middle;
     overflow: hidden;
@@ -372,7 +403,7 @@ input[type='text'] {
 
 #i-did-list .todo-task::before {
     transform: translateY(-50%);
-    transition: all 0.5s;
+    transition: all 0.16s;
 }
 
 .i-did-completed-tag {

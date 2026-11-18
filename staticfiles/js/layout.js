@@ -4,6 +4,8 @@ const offset = date.getTimezoneOffset() * 60000;
 const today = new Date(date.getTime() - offset).toISOString().split('T')[0]; // Formatting into local-time ISO string
 
 document.addEventListener('DOMContentLoaded', async () => {
+    openSidebar();
+
     // sidebar toggle button
     const toggleBtn = document.getElementsByClassName('toggle-btn')[0];
 
