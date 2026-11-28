@@ -5,7 +5,7 @@ from django.db.models import Count, Q
 from django.contrib.auth import authenticate, login, logout
 from .forms import DoFreshUserCreationForm
 from django.contrib.postgres.aggregates import ArrayAgg
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 import html
 import re
 

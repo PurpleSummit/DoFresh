@@ -24,8 +24,18 @@
     let yesterdayStr = toSimpleISOString(yesterday);
 
     fetch('/api/get-refreshing-lists/')
-        .then(response => response.json())
+        .then(async response => {
+            if (!response.ok) {
+                const errorText = await response.text();
+                throw new Error(
+                    `HTTP ${response.status}: ${errorText}`
+                );
+            }
+
+            return response.json();
+        })
         .then(async (data) => {
+
             globalThis.allTodoBoxes = data;
             globalThis.allListIds = allTodoBoxes["todo-lists"].map(todoList => todoList.id);
 
@@ -107,7 +117,9 @@
             } else {
                 document.addEventListener("DOMContentLoaded", initCode);
             }
-
+        })
+        .catch(error => {
+            console.log('API request failed:', error);
         });
 
     function initCode() {

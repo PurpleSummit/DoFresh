@@ -76,24 +76,28 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
             else if (today != lastAccessedLocalStr) {
                 // Get all the refreshing to-do boxes
-                await fetch("/record/", {
+                const response = await fetch("/record/", {
                     method: "POST",
                     headers: {
                         'Content-Type': 'application/json',
                         'X-CSRFToken': csrfToken
                     }
-                })
-                    .then(response => response.json())
-                    .then(data => {
-                        globalThis.totalTasksNum = data["total_tasks_num"];
-                        globalThis.totalListsNum = data["total_lists_num"];
-                        globalThis.totalTasksCompleted = data["total_tasks_completed"];
-                        globalThis.totalListsCompleted = data["total_lists_completed"];
+                });
 
-                        if (totalListsNum > 0 && totalTasksNum > 0) {
-                            showRefreshModal();
-                        }
-                    });
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`Record request failed (${response.status}): ${errorText}`);
+                }
+
+                const data = await response.json(); 
+                globalThis.totalTasksNum = data["total_tasks_num"];
+                globalThis.totalListsNum = data["total_lists_num"];
+                globalThis.totalTasksCompleted = data["total_tasks_completed"];
+                globalThis.totalListsCompleted = data["total_lists_completed"];
+
+                if (totalListsNum > 0 && totalTasksNum > 0) {
+                    showRefreshModal();
+                }
             }
 
         });
