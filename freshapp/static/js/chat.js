@@ -1,5 +1,7 @@
 let months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'July', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 let fillText = ['Spill the tea! 🍵', "How ya doin'? 😉", 'Where should we start? 🤭', "What's on your mind??", "You're here 🎊", "Oh, welcome in!", "Hey there 💐", "Hurry in!"]
+let currentAbortController = null;
+
 
 document.addEventListener('DOMContentLoaded', () => {
     // Activate sidebar link
@@ -10,18 +12,27 @@ document.addEventListener('DOMContentLoaded', () => {
     const csrfToken = document.querySelector('input[name="csrfmiddlewaretoken"]').value;
 
     document.getElementById('send-btn').addEventListener('click', async (event) => {
+        if (currentAbortController) {
+            currentAbortController.abort();
+            return;
+        }
+
+        currentAbortController = new AbortController();
+        setButtonStopMode();
+
         let chatFiller = document.getElementById('chat-filler');
         chatFiller.style.display = 'none';
-        buttonDisable();
 
         const sentMessageContainer = document.getElementById('sent-messages');
-
         const userInput = document.getElementById('user-input');
         const userPrompt = userInput.value;
 
         const userMsgElement = document.createElement('div');
         userMsgElement.className = 'message-container user-message';
-        userMsgElement.innerHTML = `<pre class='message-text'>${userPrompt}</pre>`;
+        const userPre = document.createElement('pre');
+        userPre.className = 'message-text';
+        userPre.textContent = userPrompt;
+        userMsgElement.appendChild(userPre);
         sentMessageContainer.appendChild(userMsgElement);
 
         const userTimeElement = document.createElement('p');
@@ -30,13 +41,12 @@ document.addEventListener('DOMContentLoaded', () => {
         let date = new Date();
         date = `${months[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()}, ${date.toLocaleString([], { hour: "2-digit", minute: "2-digit" })}`;
 
-        userTimeElement.textContent = `${date}`;
+        userTimeElement.textContent = date;
         sentMessageContainer.appendChild(userTimeElement);
 
         // Create HTML for AI response
         const outputElement = document.createElement('div');
         outputElement.className = "message-container";
-
         sentMessageContainer.appendChild(outputElement);
 
         userInput.value = "";
@@ -44,8 +54,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const outputText = document.createElement('pre');
         outputText.className = 'message-text';
         outputText.innerHTML = `<img src='../static/img/3-dots-bounce.svg'>`;
-
         outputElement.appendChild(outputText);
+
+        window.scrollTo(0, document.body.scrollHeight);
 
         // fetch for Flask backend API
         try {
@@ -55,34 +66,74 @@ document.addEventListener('DOMContentLoaded', () => {
                     'Content-Type': 'application/json',
                     'X-CSRFToken': csrfToken
                 },
-                body: JSON.stringify({ userMessage: userPrompt, userLocalTime: date })
+                body: JSON.stringify({ userMessage: userPrompt, userLocalTime: date }),
+                signal: currentAbortController.signal
             });
             outputText.innerHTML = "";
-            const data = await response.json();
-            console.log(data);
+            const contentType = response.headers.get("content-type") || "";
 
-            if (data.error) {
-                throw new Error(data.error);
+            // Handling standard JSON responses
+            if (contentType.includes('application/json')) {
+                const data = await response.json();
+
+                if (!response.ok || data.error) {
+                    throw new Error(data.error || "Error: couldn't generate a response.");
+                }
+
+                if (data.result) {
+                    appendBotTimestamp(sentMessageContainer);
+                    outputText.textContent = "";
+                    await typeResult(outputText, data.result);
+                }
+                return;
             }
-            else if (data.result) {
 
-                const botTimeElement = document.createElement('p');
-                botTimeElement.className = 'message-time';
-
-                date = new Date();
-                const formattedDate = `${months[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()}, ${date.toLocaleString([], { hour: "2-digit", minute: "2-digit" })}`;
-
-                botTimeElement.textContent = `${formattedDate}`;
-                sentMessageContainer.appendChild(botTimeElement);
-
-                outputText.textContent = "";
-                typeResult(outputText, data.result);
-            }
-            else {
+            if (!response.ok || !response.body) {
                 throw new Error("Error: couldn't generate a response.");
             }
 
+            appendBotTimestamp(sentMessageContainer);
+            outputText.textContent = "";
+
+            const reader = response.body.getReader();
+            const decoder = new TextDecoder("utf-8");
+            let buffer = "";
+
+            while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+
+                buffer += decoder.decode(value, { stream: true });
+                const events = buffer.split("\n\n");
+                buffer = events.pop();
+
+                for (const event of events) {
+                    if (!event.startsWith("data: ")) continue;
+
+                    const dataStr = event.slice(6).trim();
+                    if (dataStr === "[DONE]") {
+                        return;
+                    }
+
+                    const parsed = JSON.parse(dataStr);
+                    if (parsed.error) {
+                        throw new Error(parsed.error);
+                    }
+                    if (parsed.content) {
+                        outputText.textContent += parsed.content;
+                        window.scrollTo(0, document.body.scrollHeight);
+                    }
+                }
+            }
         } catch (error) {
+            if (error.name === 'AbortError') {
+                if (outputText.querySelector('img')) {
+                    appendBotTimestamp(sentMessageContainer);
+                    outputText.textContent = "(Stopped)";
+                }
+                return;
+            }
+
             console.log("Error message");
             outputText.textContent = `${error}. Please try again later or let the creator know!!`;
 
@@ -95,8 +146,10 @@ document.addEventListener('DOMContentLoaded', () => {
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>`;
 
             document.getElementById('chat-title').prepend(alertElement);
+        } finally {
+            currentAbortController = null;
+            setButtonSendMode();
         }
-
     });
 
     document.getElementById('refresh-chat-btn').addEventListener('click', async (event) => {
@@ -153,13 +206,18 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 let i = 0;
-let speed = 52;
+let speed = 104;
 
 function typeResult(outputTextElement, result) {
-    buttonDisable();
+    setButtonStopMode();
 
     return new Promise((resolve) => {
         function type() {
+            if (currentAbortController?.signal.aborted) {
+                resolve();
+                return;
+            }
+
             if (i < result.length) {
                 outputTextElement.textContent += result[i];
                 i++;
@@ -169,25 +227,27 @@ function typeResult(outputTextElement, result) {
                 i = 0;
                 resolve();
 
-                buttonEnable();
+                setButtonSendMode();
             }
         }
         type();
     });
 }
 
-function buttonDisable() {
+function setButtonStopMode() {
     const sendBtn = document.getElementById('send-btn');
-    sendBtn.disabled = true;
+    sendBtn.disabled = false;
+    sendBtn.title = "Stop generating";
 
     sendBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-square-fill" viewBox="0 0 16 16">
         <path d="M0 2a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2z"/>
     </svg>`;
 }
 
-function buttonEnable() {
+function setButtonSendMode() {
     const sendBtn = document.getElementById('send-btn');
     sendBtn.disabled = false;
+    sendBtn.title = "Send message";
 
     sendBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-send"
     viewBox="0 0 16 16">
@@ -211,4 +271,13 @@ function fillChat() {
     span.textContent = randomText;
 
     chatFiller.appendChild(span);
+}
+
+function appendBotTimestamp(container) {
+    const botTimeElement = document.createElement('p');
+    botTimeElement.className = 'message-time';
+
+    const now = new Date();
+    botTimeElement.textContent = `${months[now.getMonth()]} ${now.getDate()}, ${now.getFullYear()}, ${now.toLocaleString([], { hour: "2-digit", minute: "2-digit" })}`;
+    container.appendChild(botTimeElement);
 }

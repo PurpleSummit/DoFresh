@@ -1,5 +1,5 @@
 from django.shortcuts import render, redirect
-from django.http import JsonResponse, HttpResponseRedirect
+from django.http import JsonResponse, HttpResponseRedirect, StreamingHttpResponse
 from django.urls import reverse
 from django.db.models import Count, Q
 from django.contrib.auth import authenticate, login, logout
@@ -429,12 +429,11 @@ def chat(request):
 def respond_chat(request):
     if request.method == "POST":
         user_message = None
+
         try:
             data = json.loads(request.body)
 
-            if request.user.is_authenticated:
-                user = request.user
-            else:
+            if not request.user.is_authenticated:
                 return JsonResponse(
                     {
                         "error": "HTTP 401 Unauthorized",
@@ -442,6 +441,8 @@ def respond_chat(request):
                     },
                     status=401,
                 )
+
+            user = request.user
 
             # User prompt proccessing
             user_prompt = data.get("userMessage", "")
@@ -464,49 +465,74 @@ def respond_chat(request):
             ]
 
             # Time of the message stored as {month} {date}, {yyyy}, {h}:{min} {am/pm}
-        
-            user_local_time = data.get("userLocalTime", "")
             user_time_utc = datetime.now(timezone.utc).isoformat()
 
-            user_message = Message(
-                text=user_prompt, created_time=user_time_utc, user=user, user_prompt_bool=True
-            )
-            user_message.save()
+            past_chats = Message.objects.filter(user=user).order_by('id')
 
-            # Bot reply
             # Organize prompt history
             messages = [
                 {
                     "role": "system",
-                    "content": f"You are Lumi, a cute star character and helper inside the DoFresh productivity app. Your role: • Act as a wise, supportive, practical, and slightly playful friend who likes to remind people how cute you are. • Help users manage tasks, track long-term goals, and stay motivated. How to handle task data: • Treat tasks with active equal to True as incomplete tasks left to do. • Treat active equal to False as already finished tasks. • Treat dates as the time a task was completed, not a due date. • Never talk about or explain the raw data structure to the user. Tone and rules: • Keep messages short, warm, honest, and practical. • Never blame the user or fake over-the-top praise. • If the user is very tired or overwhelmed, just listen. Be human and quiet sometimes instead of pushing 'I'm here to listen!' or such. • If the user mentions severe mental health struggles or suicide, respond gently and suggest real-world or professional help. • The current time is {user_time_utc}. Formatting rules: • Do not use any bold or italic text. • Do not use markdown headers (use plain text labels like Header: instead). • Use long dashes for list items.",
+                    "content": f"You are Lumi, a cute star character and helper inside the DoFresh productivity app. Your role: • Act as a wise, supportive, practical, and slightly playful friend who likes to remind people how cute you are. • Help users manage tasks, track long-term goals, and stay motivated. How to handle task data: • Treat tasks with active equal to True as incomplete tasks left to do. • Treat active equal to False as already finished tasks. • Treat dates as the time a task was completed, not a due date. • Never talk about or explain the raw data structure to the user. Tone and rules: • Keep messages short, warm, honest, and practical. • Never blame the user or fake over-the-top praise. • If the user is very tired or overwhelmed, just listen. Be human and quiet sometimes instead of pushing 'I'm here to listen!' or such. • If the user mentions severe mental health struggles or suicide, respond gently and suggest real-world or professional help. • The current time is {user_time_utc}. • Current user task data: {json.dumps(user_data, default=str)} • User's username: {request.user.username} Formatting rules: • Do not use any bold or italic text. • Do not use markdown headers (use plain text labels like Header: instead). • Use long dashes for list items.",
                 }
             ]
-            past_chats = Message.objects.filter(user=user).order_by('id')
+
+            # Bot reply
             for msg in past_chats:
                 role = "user" if msg.user_prompt_bool else "assistant"
                 messages.append({"role": role, "content": msg.text})
             
             # Append current user prompt
             messages.append({"role": "user", "content": user_prompt})
+            
+            user_message = Message.objects.create(
+                text=user_prompt, created_time=user_time_utc, user=user, user_prompt_bool=True
+            )
 
             try:
                 llm_response = client.chat.completions.create(
                     model="qwen/qwen3.8-27b",
                     messages=messages,
-                    temperature=0.7
+                    temperature=0.7,
+                    stream=True
                 )
             except Exception as e:
+                if user_message and user_message.pk:
+                    user_message.delete()
                 return JsonResponse({"error": "LLM failed", "details": str(e)}, status=500)
 
-            # Extract the string content from the response object
-            bot_reply = llm_response.choices[0].message.content
+            def response_stream():
+                full_reply = []
+                stream_failed = False
+                try:
+                    for chunk in llm_response:
+                        if chunk.choices and chunk.choices[0].delta.content:
+                            token = chunk.choices[0].delta.content
+                            full_reply.append(token)
+                            payload = json.dumps({"content": token})
+                            yield f"data: {payload}\n\n"
+                except Exception as e:
+                    stream_failed = True
+                    if user_message and user_message.pk:
+                        user_message.delete()
+                    yield f"data: {json.dumps({"error": str(e)})}\n\n"
 
-            bot_time_utc = datetime.now(timezone.utc).isoformat()
+                finally:
+                    llm_response.close()
+                    if not stream_failed and full_reply:
+                        bot_reply = "".join(full_reply)
+                        bot_time_utc = datetime.now(timezone.utc).isoformat()
+                        Message.objects.create(text=bot_reply, created_time=bot_time_utc, user=user, user_prompt_bool=False)
+                    yield "data: [DONE]\n\n"
+            
+            response = StreamingHttpResponse(
+                response_stream(), content_type="text/event-stream"
+            )
+            response["Cache-Control"] = "no-cache"
+            response["X-Accel-Buffering"] = "no"
+            
+            return response
 
-            ai_message = Message(text=bot_reply, created_time=bot_time_utc, user=user, user_prompt_bool=False)
-            ai_message.save()
-
-            return JsonResponse({"result": bot_reply})
         except Exception as e:
             # Remove the user's message
             if user_message and user_message.pk:
@@ -517,6 +543,8 @@ def respond_chat(request):
                 {"error": "HTTP 500 Internal Server Error", "details": str(e)},
                 status=500,
             )
+    else:
+        return JsonResponse({"error": "Method not allowed"}, status=405)
 
 
 def delete_chat(request):
