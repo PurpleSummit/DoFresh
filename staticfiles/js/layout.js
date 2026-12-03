@@ -4,45 +4,9 @@ const offset = date.getTimezoneOffset() * 60000;
 const today = new Date(date.getTime() - offset).toISOString().split('T')[0]; // Formatting into local-time ISO string
 
 document.addEventListener('DOMContentLoaded', async () => {
-    openSidebar();
-
-    // sidebar toggle button
-    const toggleBtn = document.getElementsByClassName('toggle-btn')[0];
-
-    toggleBtn.addEventListener('click', () => {
-        const sidebar = document.getElementById('sidebar');
-        sidebar.classList.toggle('expand');
-
-        if (sidebar.classList.contains('expand')) {
-            openSidebar();
-        }
-        else {
-            closeSidebar();
-        }
-    });
 
     const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]')
     const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl));
-
-    // track page sidebar
-    await fetch('/api/get-refreshing-lists/')
-        .then(response => response.json())
-        .then(async (data) => {
-            let allTodoBoxes = data['todo-lists'];
-            console.log(allTodoBoxes);
-
-            const trackSidebarList = document.getElementById('track-lists');
-
-            if (trackSidebarList) {
-                for (boxId in allTodoBoxes) {
-                    let boxData = allTodoBoxes[boxId];
-                    let listLabel = document.createElement('li');
-                    listLabel.innerHTML = `<a class='sidebar-link' style='cursor: pointer;'>${boxData.title}</a>`;
-
-                    trackSidebarList.appendChild(listLabel);
-                }
-            }
-        });
 
     globalThis.csrfToken = document.querySelector('input[name="csrfmiddlewaretoken"]').value;
     console.log(today);
@@ -144,24 +108,4 @@ function showRefreshModal() {
         });
     }, { threshold: 0.5 });
     Array.from(progressCircles).forEach(progressCircle => observer.observe(progressCircle));
-}
-
-function openSidebar() {
-    document.body.style.paddingLeft = '277px';
-
-    const chatInputField = document.getElementById('user-input-container');
-    if (chatInputField) {
-        chatInputField.style.marginLeft = '266px';
-        chatInputField.style.paddingRight = '266px';
-    }
-}
-
-function closeSidebar() {
-    document.body.style.paddingLeft = '93px';
-
-    const chatInputField = document.getElementById('user-input-container');
-    if (chatInputField) {
-        chatInputField.style.marginLeft = '76px';
-        chatInputField.style.paddingRight = '74px';
-    }
 }

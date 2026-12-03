@@ -2,10 +2,6 @@ body {
     transition: 0.4s;
 }
 
-h1 {
-    margin-left: 17px;
-}
-
 pre {
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 }
@@ -75,13 +71,11 @@ pre {
     position: fixed;
     left: 0px;
     bottom: 0px;
+    right: 0px;
     padding-top: 24px;
     padding-bottom: 0px;
     background-color: transparent;
-    width: 100%;
-    padding-left: 0px;
-    padding-right: 266px;
-    margin-left: 266px;
+    margin-left: 194px;
     transition: all .25s ease-in-out;
     z-index: 150;
 }
