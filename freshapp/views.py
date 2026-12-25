@@ -383,6 +383,11 @@ def remove_task(request):
         return JsonResponse({"response": "Task successfully deleted"})
 
 
+def did(request):
+    if request.user.is_authenticated:
+        return render(request, "freshapp/did.html")
+    return HttpResponseRedirect(reverse("login"))
+
 # Track Functions
 def track(request):
     if request.user.is_authenticated:

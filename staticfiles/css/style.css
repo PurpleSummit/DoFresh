@@ -331,98 +331,7 @@ input[type='text'] {
     transition: opacity 0.16s ease-out, transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-#i-did-list {
-    position: absolute;
-    right: 0px;
-    top: 90px;
-    height: 100vw;
-    border-radius: 8px;
-    border-top-right-radius: 0px;
-    border-bottom-right-radius: 0px;
-    z-index: 11;
-
-    width: 100%;
-    max-width: 390px;
-    overflow-x: hidden;
-    overflow-y: auto;
-    transition: max-width 0.16s ease-out;
-
-    background: rgba(255, 255, 255, 0.20);
-    backdrop-filter: blur(24px) saturate(180%);
-    -webkit-backdrop-filter: blur(24px) saturate(180%);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-}
-
-#i-did-list.i-did-close {
-    max-width: 58px !important;
-    overflow-y: hidden;
-}
-
-#i-did-list #i-did-list-toggle {
-    margin-left: 18px;
-}
-
-#i-did-list .i-did-date-header {
-    margin-left: 13px;
-    margin-bottom: 0px;
-}
-
-
-#i-did-list.i-did-close .i-did-date-header,
-#i-did-list.i-did-close .i-did-number {
-    max-width: 0px;
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity 0.16s ease-out, max-width 0.16s ease-out, visibility 0.16s;
-    display: inline-block;
-    vertical-align: middle;
-    overflow: hidden;
-    white-space: nowrap;
-}
-
-#i-did-list.i-did-close .todo-task,
-#i-did-list.i-did-close #i-did-filler {
-    max-width: 0px;
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity 0.16s ease-out, max-width 0.16s ease-out, visibility 0.16s;
-    display: inline-block;
-    vertical-align: middle;
-    overflow: hidden;
-    white-space: nowrap;
-}
-
-#i-did-list:not(.i-did-close) .todo-task,
-#i-did-list:not(.i-did-close) #i-did-filler {
-    max-width: 360px;
-    width: 100%;
-    opacity: 1;
-    visibility: visible;
-    transition: opacity 0.16s ease-out, max-width 0.16s ease-out;
-    display: inline-block;
-    vertical-align: middle;
-    overflow: hidden;
-    white-space: nowrap;
-}
-
-#i-did-list .todo-task::before {
-    transform: translateY(-50%);
-    transition: all 0.16s;
-}
-
-.i-did-completed-tag {
-    font-size: 12px;
-    font-weight: 400;
-    color: rgb(93, 91, 91);
-    margin-top: -15px;
-}
-
-.i-did-number {
-    margin-left: 13px;
-}
-
-#todo-screen-filler,
-#i-did-filler {
+#todo-screen-filler {
     height: 100vh;
     display: none;
     align-content: center;
@@ -445,8 +354,4 @@ input[type='text'] {
     margin: 0 auto;
     margin-bottom: 21px;
     width: max-content;
-}
-
-#i-did-filler img {
-    width: 100%;
 }

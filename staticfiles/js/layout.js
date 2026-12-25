@@ -86,14 +86,16 @@ function showRefreshModal() {
         const offset = circumference - (percent / 100) * circumference;
         circle.style.strokeDashoffset = offset;
 
+        const targetPercent = Math.round(Number(percent) || 0);
+        percentText.textContent = '0%';
+        if (targetPercent <= 0) return;
+
         let count = 0;
         const timer = setInterval(() => {
+            count++;
+            percentText.textContent = `${count}%`;
             if (count >= percent) {
                 clearInterval(timer);
-            }
-            else {
-                count++;
-                percentText.textContent = `${count}%`;
             }
         }, 15);
     };

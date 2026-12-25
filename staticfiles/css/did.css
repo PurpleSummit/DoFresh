@@ -1,0 +1,77 @@
+#i-did-list.i-did-close {
+    max-width: 58px !important;
+    overflow-y: hidden;
+}
+
+#i-did-list #i-did-list-toggle {
+    margin-left: 18px;
+}
+
+#i-did-list .i-did-date-header {
+    margin-left: 13px;
+    margin-bottom: 0px;
+}
+
+
+#i-did-list.i-did-close .i-did-date-header,
+#i-did-list.i-did-close .i-did-number {
+    max-width: 0px;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.16s ease-out, max-width 0.16s ease-out, visibility 0.16s;
+    display: inline-block;
+    vertical-align: middle;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+#i-did-list.i-did-close .todo-task,
+#i-did-list.i-did-close #i-did-filler {
+    max-width: 0px;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.16s ease-out, max-width 0.16s ease-out, visibility 0.16s;
+    display: inline-block;
+    vertical-align: middle;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+#i-did-list:not(.i-did-close) .todo-task,
+#i-did-list:not(.i-did-close) #i-did-filler {
+    max-width: 360px;
+    width: 100%;
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.16s ease-out, max-width 0.16s ease-out;
+    display: inline-block;
+    vertical-align: middle;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+#i-did-list .todo-task::before {
+    transform: translateY(-50%);
+    transition: all 0.16s;
+}
+
+.i-did-completed-tag {
+    font-size: 12px;
+    font-weight: 400;
+    color: rgb(93, 91, 91);
+    margin-top: -15px;
+}
+
+#i-did-filler {
+    height: 100vh;
+    display: none;
+    align-content: center;
+    text-align: center;
+
+    border-radius: 17px;
+    background-color: rgba(250, 250, 250, 0.332);
+}
+
+#i-did-filler img {
+    width: 100%;
+}

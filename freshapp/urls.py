@@ -20,6 +20,8 @@ urlpatterns = [
     path("edit-details/", views.edit_details, name="edit_details"),
     path("remove-task/", views.remove_task, name="remove_task"),
 
+    path("did/", views.did, name="did"),
+
     path("track/", views.track, name="track"),
 
     path("advice/", views.advice, name="advice"),

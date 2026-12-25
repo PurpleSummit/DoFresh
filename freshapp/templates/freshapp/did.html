@@ -1,0 +1,23 @@
+{% extends "freshapp/layout.html" %}
+{% load static %}
+
+{% block style %}
+<link rel="stylesheet" href="{% static 'css/did.css' %}">
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+{% endblock %}
+
+{% block body %}
+    <h1 id="did-title">- Completions</h1>
+
+    <div class="i-did-body">
+        <div id="i-did-filler">
+            <img src="../static/img/i-did-filler.svg"
+                alt="zero state illustration of minimalist, checked button">
+            <h5>Time to get crack-a-lacking!</h5>
+            <p>We're excited to see how this will fill 😉</p>
+        </div>
+    </div>
+</div>
+<script type="module" src="{% static 'js/did.js' %}" defer></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.4/dist/confetti.browser.min.js"></script>
+{% endblock %}
